@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">Curb Alert</string>
+    <string name="title_activity_main">Curb Alert</string>
+    <string name="package_name">com.curbalert.game</string>
+    <string name="custom_url_scheme">com.curbalert.game</string>
+</resources>

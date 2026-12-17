@@ -1,0 +1,24 @@
+{
+  "expo": {
+    "name": "Curb Alert Mobile",
+    "slug": "curb-alert-mobile",
+    "version": "1.0.0",
+    "orientation": "default",
+    "scheme": "curb-alert-mobile",
+    "userInterfaceStyle": "dark",
+    "backgroundColor": "#09090b",
+    "ios": {
+      "supportsTablet": false,
+      "bundleIdentifier": "com.curbalert.game"
+    },
+    "android": { "package": "com.curbalert.game", "softwareKeyboardLayoutMode": "resize" },
+    "web": {
+      "output": "static"
+    },
+    "plugins": ["expo-router", ["expo-splash-screen", { "backgroundColor": "#09090b" }]],
+    "experiments": {
+      "typedRoutes": true,
+      "reactCompiler": true
+    }
+  }
+}

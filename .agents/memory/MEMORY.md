@@ -1,0 +1,26 @@
+- [Browser graphics testing in Nix](browser-graphics-testing.md) — bundled Playwright Chromium may lack system libraries; use the Nix Chromium binary for WebGL smoke tests.
+- [Vehicle key matching](vehicle-key-matching.md) — keys match a vehicle model, not a transient world-spawn ID; preserve that meaning unless persistent vehicle identities are introduced.
+- [Game art direction](game-art-direction.md) — the user's Goal Battle reference sets a polished cartoon-3D target across the entire game, not photorealism.
+- [Three.js shader and art ownership](three-shader-ownership.md) — preserve closure-aware shader cache keys and shared avatar resources across renderer/preview lifetimes.
+- [Three.js shadow compatibility](three-shadow-compatibility.md) — an enum can still type-check after its runtime shadow mode is removed; check browser warnings.
+- [Scavenging balance intent](scavenging-balance-intent.md) — keys must be super rare; fewer, slower-refilling bins, half-sized small cans, unchanged dumpster size.
+- [Save conflicts](save-conflict-policy.md) — never rebase stale gameplay snapshots automatically; spending and asset transfers cannot be safely merged.
+- [Pursuit and mission intent](pursuit-mission-intent.md) — concealment follows lost police sight; selected missions add guidance without resetting earned district progress.
+- [Gameplay authority](gameplay-authority.md) — shared-rule replay preserves balance; reward bounds and client event counters cannot prove asset provenance.
+- [Replit development detection](replit-development-detection.md) — REPLIT_ENVIRONMENT can say production in the editor; use documented deployment indicators and isolated fixtures.
+- [Replay compatibility intent](replay-compatibility-intent.md) — runtime carries asset provenance; unknown formats must not reset vehicles, heists or random rolls.
+- [New-character tutorial](tutorial-intent.md) — the user requires the tutorial for new characters to be non-skippable.
+- [Account-only access](account-access-intent.md) — real accounts are required; secure existing passwordless characters without importing demo Guest login.
+- [Lifetime character skills](lifetime-skills-intent.md) — trained skills must stay for the life of the character rather than resetting.
+- [Gameplay camera views](third-person-only-intent.md) — first person is now optional alongside default third person; keep overhead navigation maps separate.
+- [Driving comfort](driving-comfort-intent.md) — sensitivity must affect steering; slower acceleration below 75% energy, normal acceleration at 75–100%.
+- [Single HUD menu](hud-menu-intent.md) — keep all left-side navigation tabs behind one Menu button.
+- [Compact HUD layout](compact-hud-intent.md) — match the reference: round map upper right, cash/energy beneath, compass top center, health beneath the character.
+- [Game audio intent](audio-intent.md) — gameplay sound effects, with background music limited to menus.
+- [Interaction fixtures](interaction-fixtures.md) — assert the resolved target before acting; a nearby dumpster can outrank the intended shop door.
+- [Trade history compatibility](trade-history-compatibility.md) — legacy invitation times are not completion times; overwritten trades cannot be reconstructed.
+- [Character options](character-options.md) — new body options preserve existing characters and equal gameplay proportions and abilities.
+- [Mobile host boundaries](mobile-host-boundaries.md) — preserve the real game and one acknowledged writer; temporary backgrounding must not use destruction beacons.
+- [Expo workspace compatibility](expo-workspace-compatibility.md) — online SDK recommendations can outrun package release-age protection; check the installed SDK matrix without bypassing it.
+- [World generation stability](world-generation-stability.md) — new shops must not consume world RNG; simulated entities (bots) use seeded RNG only.
+- [Merging uploaded game versions](upload-merges.md) — 3-way merge uploads, mirror to server copy, rebuild stale api-zod, update workspace-only tests for new rules.

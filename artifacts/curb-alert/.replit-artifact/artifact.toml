@@ -1,0 +1,28 @@
+kind = "web"
+previewPath = "/"
+title = "Curb Alert"
+description = "The existing Curb Alert multiplayer city game, preserving its Three.js gameplay, characters, friends, trading, and saved progress."
+version = "1.0.0"
+id = "artifacts/curb-alert"
+router = "path"
+
+[[services]]
+name = "web"
+paths = [ "/" ]
+localPort = 20702
+
+[services.development]
+run = "pnpm --filter @workspace/curb-alert run dev"
+
+[services.production]
+build = [ "pnpm", "--filter", "@workspace/curb-alert", "run", "build" ]
+serve = "static"
+publicDir = "artifacts/curb-alert/dist/public"
+
+[[services.production.rewrites]]
+from = "/*"
+to = "/index.html"
+
+[services.env]
+PORT = "20702"
+BASE_PATH = "/"

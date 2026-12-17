@@ -1,0 +1,240 @@
+openapi: 3.1.0
+info:
+  # Do not change the title, if the title changes, the import paths will be broken
+  title: Api
+  version: 0.1.0
+  description: API specification
+servers:
+  - url: /api
+    description: Base API path
+tags:
+  - name: health
+    description: Health operations
+paths:
+  /street:
+    post:
+      operationId: streetAction
+      summary: Verified real-player combat, handoffs and checkpoint races
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/StreetInput" }
+      responses:
+        "200":
+          description: Authoritative action result
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/StreetResult" }
+        "400": { description: Invalid action }
+        "401": { description: Account required }
+        "403": { description: Target unavailable }
+        "409": { description: State conflict }
+  /crews:
+    post:
+      operationId: crewAction
+      summary: Read or update authenticated street crews
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CrewInput"
+      responses:
+        "200":
+          description: Current real crew directory and invitations
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/CrewResult"
+        "400":
+          description: Invalid action
+        "401":
+          description: Account required
+        "403":
+          description: Permission denied
+        "409":
+          description: Save or membership conflict
+  /friends:
+    patch:
+      operationId: friendAction
+      summary: Respond to friend requests or change trade privacy
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/FriendInput" }
+      responses:
+        "200":
+          description: Request applied
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/OkResult" }
+        "400": { description: Invalid action }
+        "401": { description: Account required }
+        "403": { description: Blocked }
+        "404": { description: Player or request not found }
+        "409": { description: State conflict }
+  /trade:
+    post:
+      operationId: tradeAction
+      summary: Read trade history or advance an atomic player-to-player trade
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/TradeInput" }
+      responses:
+        "200":
+          description: Current trade view or history page
+          content:
+            application/json:
+              schema: { type: object, additionalProperties: true }
+        "400": { description: Invalid action }
+        "401": { description: Account required }
+        "403": { description: Invitation refused }
+        "404": { description: Player not found }
+        "409": { description: Trade or save conflict }
+  /healthz:
+    get:
+      operationId: healthCheck
+      tags: [health]
+      summary: Health check
+      description: Returns server health status
+      responses:
+        "200":
+          description: Healthy
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/HealthStatus"
+components:
+  schemas:
+    StreetInput:
+      type: object
+      required: [token, action]
+      additionalProperties: true
+      properties:
+        token: { type: string, minLength: 10 }
+        action: { type: string, enum: [list, hit, handoff, raceInvite, raceAccept, raceDecline, raceFinish] }
+        targetId: { type: integer, minimum: 1 }
+        raceId: { type: string, maxLength: 80 }
+        saveVersion: { type: integer, minimum: 0 }
+        state: { type: object, additionalProperties: true }
+        replayVersion: { type: object, additionalProperties: true }
+        inputs: { type: array, items: { type: object, additionalProperties: true } }
+    FriendInput:
+      type: object
+      required: [token, action]
+      additionalProperties: true
+      properties:
+        token: { type: string, minLength: 10 }
+        action: { type: string, enum: [accept, decline, cancel, preferences, block, unblock] }
+        requestId: { type: integer, minimum: 1 }
+        targetId: { type: integer, minimum: 1 }
+        name: { type: string, maxLength: 64 }
+        allowInvites: { type: boolean }
+    OkResult:
+      type: object
+      required: [ok]
+      properties:
+        ok: { type: boolean }
+    TradeInput:
+      type: object
+      required: [token, action]
+      additionalProperties: true
+      properties:
+        token: { type: string, minLength: 10 }
+        action: { type: string, enum: [history, poll, invite, accept, offer, confirm, cancel] }
+        before: { type: string, maxLength: 100 }
+        targetId: { type: integer, minimum: 1 }
+        id: { type: string, maxLength: 80 }
+        revision: { type: integer, minimum: 0 }
+        saveVersion: { type: integer, minimum: 0 }
+        offer: { type: object, additionalProperties: true }
+    StreetResult:
+      type: object
+      required: [races]
+      additionalProperties: true
+      properties:
+        races:
+          type: array
+          items: { $ref: "#/components/schemas/StreetRace" }
+        message: { type: string }
+        state: { type: object, additionalProperties: true }
+        saveVersion: { type: integer }
+    StreetRace:
+      type: object
+      required: [id, players, names, status, goal, expiresAt, winner]
+      properties:
+        id: { type: string }
+        players: { type: array, items: { type: integer } }
+        names: { type: array, items: { type: string } }
+        status: { type: string, enum: [invited, active, won, declined] }
+        goal:
+          type: object
+          required: [x, y]
+          properties:
+            x: { type: number }
+            y: { type: number }
+        expiresAt: { type: number }
+        winner: { type: ["integer", "null"] }
+    CrewInput:
+      type: object
+      required: [token, action]
+      additionalProperties: true
+      properties:
+        token: { type: string, minLength: 10 }
+        action:
+          type: string
+          enum: [list, create, join, leave, deposit, perk, invite, accept, decline, role, kick, disband, policy]
+        crewId: { type: string, maxLength: 64 }
+        name: { type: string, minLength: 3, maxLength: 24 }
+        tag: { type: string, minLength: 2, maxLength: 5 }
+        color: { type: string }
+        emblem: { type: string }
+        motto: { type: string, maxLength: 120 }
+        joinPolicy: { type: string, enum: [open, invite, closed] }
+        amount: { type: integer, minimum: 1, maximum: 1000000000 }
+        targetId: { type: integer, minimum: 1 }
+        role: { type: string, enum: [enforcer, hustler, recruit] }
+        perkId: { type: string, enum: [respect, chop, convoy, bounties] }
+        saveVersion: { type: integer, minimum: 0 }
+        state: { type: object, additionalProperties: true }
+        replayVersion: { type: object, additionalProperties: true }
+        inputs: { type: array, items: { type: object, additionalProperties: true } }
+    CrewResult:
+      type: object
+      required: [crews, invitations]
+      additionalProperties: true
+      properties:
+        crews:
+          type: array
+          items: { $ref: "#/components/schemas/StreetCrew" }
+        invitations:
+          type: array
+          items: { $ref: "#/components/schemas/CrewInvitation" }
+        saveVersion: { type: integer }
+        state: { type: object, additionalProperties: true }
+    StreetCrew:
+      type: object
+      additionalProperties: true
+      required: [id, name, tag]
+      properties:
+        id: { type: string }
+        name: { type: string }
+        tag: { type: string }
+    CrewInvitation:
+      type: object
+      required: [crewId, crewName]
+      properties:
+        crewId: { type: string }
+        crewName: { type: string }
+    HealthStatus:
+      type: object
+      properties:
+        status:
+          type: string
+      required:
+        - status
+

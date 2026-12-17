@@ -1,0 +1,38 @@
+const assert = require("node:assert/strict");
+module.exports = async function controlsChecks(page, output) {
+  const open = () => require("./game-menu-actions.cjs")(page,"Control sensitivity");
+  const dialog = page.getByRole("dialog", { name: "Sensitivity", exact: true });
+  await open(); await dialog.waitFor();
+  assert.equal(await page.evaluate(() => window.__game.paused), true);
+  const movement = dialog.getByRole("slider", { name: "Movement sensitivity" });
+  const driving = dialog.getByRole("slider", { name: "Driving sensitivity" });
+  await movement.focus(); await movement.press("End");
+  await driving.focus(); await driving.press("Home");
+  assert.equal(await movement.inputValue(), "200");
+  assert.equal(await driving.inputValue(), "50");
+  await page.keyboard.press("e");
+  assert.equal(await page.evaluate(() => window.__game.keys.has("e")), false);
+  const bounds = await dialog.boundingBox();
+  assert(bounds.x >= 0 && bounds.y >= 0 && bounds.x + bounds.width <= 391 && bounds.y + bounds.height <= 845);
+  await page.screenshot({ path: `${output}/control-sensitivity-mobile.jpg` });
+  await page.keyboard.press("Escape");
+  await dialog.waitFor({ state: "hidden" });
+  assert.equal(await page.evaluate(() => window.__game.paused), false);
+  // A real page reload proves persistence, not merely React state retention.
+  await page.reload();
+  await page.getByRole("button", { name: /PLAY/ }).click();
+  await page.getByRole("button", { name: "Menu", exact: true }).waitFor();
+  await open(); await dialog.waitFor();
+  assert.equal(await movement.inputValue(), "200");
+  assert.equal(await driving.inputValue(), "50");
+  await page.setViewportSize({ width: 844, height: 390 });
+  await page.screenshot({ path: `${output}/control-sensitivity-landscape.jpg` });
+  const landscape = await dialog.boundingBox();
+  assert(landscape.x >= 0 && landscape.y >= 0 && landscape.x + landscape.width <= 845 && landscape.y + landscape.height <= 391);
+  await dialog.getByRole("button", { name: "Reset to defaults" }).click();
+  assert.equal(await movement.inputValue(), "100");
+  assert.equal(await driving.inputValue(), "100");
+  await dialog.getByRole("button", { name: "Done", exact: true }).click();
+  await page.setViewportSize({ width: 390, height: 844 });
+  console.log("PASS: mobile/landscape sensitivity settings, keyboard isolation, pause/restore, saved settings after reload, and reset.");
+};
